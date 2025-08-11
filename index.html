@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⤵️ Newline Replacer</title>
+    <style>
+        :root {
+            --background-color: #131313;
+            --text-color: #E0E0E0;
+            --primary-accent: #4CAF50;
+            --secondary-accent: #ff4081;
+            --input-bg: #2a2a2a;
+            --border-color: #404040;
+            --focus-border: var(--primary-accent);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        main {
+            flex: 1;
+            padding: 2rem 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            color: var(--primary-accent);
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            opacity: 0.8;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .converter-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .input-section, .output-section {
+            background: var(--input-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 2px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--primary-accent);
+        }
+
+        .input-textarea, .output-textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--background-color);
+            color: var(--text-color);
+            font-size: 1rem;
+            font-family: 'Courier New', monospace;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        .input-textarea:focus {
+            outline: none;
+            border-color: var(--focus-border);
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+
+        .output-textarea {
+            background: var(--input-bg);
+            border-color: var(--secondary-accent);
+            cursor: text;
+        }
+
+        .output-textarea:focus {
+            border-color: var(--secondary-accent);
+            box-shadow: 0 0 0 3px rgba(255, 64, 129, 0.1);
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .stat-card {
+            background: var(--input-bg);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-accent);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 0.5rem;
+        }
+
+        .copy-button {
+            background: var(--primary-accent);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+            min-height: 48px;
+            min-width: 48px;
+        }
+
+        .copy-button:hover {
+            background: #45a049;
+            transform: translateY(-1px);
+        }
+
+        .copy-button:active {
+            transform: translateY(0);
+        }
+
+        .copy-button.copied {
+            background: var(--secondary-accent);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            opacity: 0.6;
+            font-size: 0.9rem;
+        }
+
+        /* Desktop layout */
+        @media (min-width: 768px) {
+            .converter-container {
+                grid-template-columns: 1fr 1fr;
+                gap: 3rem;
+            }
+            
+            .input-textarea, .output-textarea {
+                min-height: 300px;
+            }
+            
+            main {
+                padding: 3rem 2rem;
+            }
+        }
+
+        /* Large desktop */
+        @media (min-width: 1024px) {
+            .input-textarea, .output-textarea {
+                min-height: 400px;
+            }
+        }
+
+        /* Mobile optimization */
+        @media (max-width: 767px) {
+            .stats-container {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .stat-card {
+                padding: 1rem;
+            }
+            
+            .stat-number {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Animation for smooth transitions */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Accessibility improvements */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <section class="header">
+            <h1>Newline Replacer</h1>
+            <p>Convert line breaks in your text to literal "\n" characters in real-time</p>
+        </section>
+
+        <section class="converter-container">
+            <div class="input-section">
+                <h2 class="section-title">Input Text</h2>
+                <textarea 
+                    class="input-textarea" 
+                    id="inputText" 
+                    placeholder="Paste or type your text here...
+Line breaks will be automatically converted to \n"
+                    aria-label="Input text area"
+                ></textarea>
+            </div>
+
+            <div class="output-section">
+                <h2 class="section-title">Output (with \n)</h2>
+                <textarea 
+                    class="output-textarea" 
+                    id="outputText" 
+                    readonly
+                    placeholder="Converted text will appear here..."
+                    aria-label="Output text area"
+                ></textarea>
+                <button class="copy-button" id="copyButton" aria-label="Copy converted text">
+                    Copy to Clipboard
+                </button>
+            </div>
+        </section>
+
+        <section class="stats-container">
+            <div class="stat-card">
+                <div class="stat-number" id="lineCount">0</div>
+                <div class="stat-label">Lines</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="charCount">0</div>
+                <div class="stat-label">Characters</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="replacementCount">0</div>
+                <div class="stat-label">Replacements</div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>Real-time newline to \n converter • Mobile-friendly design</p>
+    </footer>
+
+    <script>
+        // Get DOM elements
+        const inputText = document.getElementById('inputText');
+        const outputText = document.getElementById('outputText');
+        const copyButton = document.getElementById('copyButton');
+        const lineCount = document.getElementById('lineCount');
+        const charCount = document.getElementById('charCount');
+        const replacementCount = document.getElementById('replacementCount');
+
+        // Main conversion function
+        function convertNewlines(text) {
+            return text.replace(/\n/g, '\\n');
+        }
+
+        // Update statistics
+        function updateStats(originalText, convertedText) {
+            const lines = originalText.split('\n').length;
+            const chars = originalText.length;
+            const replacements = (originalText.match(/\n/g) || []).length;
+
+            lineCount.textContent = lines;
+            charCount.textContent = chars;
+            replacementCount.textContent = replacements;
+        }
+
+        // Handle input changes
+        function handleInputChange() {
+            const inputValue = inputText.value;
+            const convertedValue = convertNewlines(inputValue);
+            
+            outputText.value = convertedValue;
+            updateStats(inputValue, convertedValue);
+            
+            // Add fade-in animation to output
+            outputText.classList.remove('fade-in');
+            setTimeout(() => outputText.classList.add('fade-in'), 10);
+        }
+
+        // Copy to clipboard function
+        async function copyToClipboard() {
+            try {
+                await navigator.clipboard.writeText(outputText.value);
+                
+                // Update button state
+                const originalText = copyButton.textContent;
+                copyButton.textContent = 'Copied!';
+                copyButton.classList.add('copied');
+                
+                // Reset button after 2 seconds
+                setTimeout(() => {
+                    copyButton.textContent = originalText;
+                    copyButton.classList.remove('copied');
+                }, 2000);
+                
+            } catch (err) {
+                // Fallback for older browsers
+                outputText.select();
+                outputText.setSelectionRange(0, 99999);
+                document.execCommand('copy');
+                
+                copyButton.textContent = 'Copied!';
+                copyButton.classList.add('copied');
+                
+                setTimeout(() => {
+                    copyButton.textContent = 'Copy to Clipboard';
+                    copyButton.classList.remove('copied');
+                }, 2000);
+            }
+        }
+
+        // Event listeners
+        inputText.addEventListener('input', handleInputChange);
+        inputText.addEventListener('paste', () => {
+            // Handle paste with a small delay to ensure the pasted content is processed
+            setTimeout(handleInputChange, 10);
+        });
+
+        copyButton.addEventListener('click', copyToClipboard);
+
+        // Initialize with any existing content
+        handleInputChange();
+
+        // Auto-resize textareas based on content
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.max(textarea.scrollHeight, 200) + 'px';
+        }
+
+        inputText.addEventListener('input', () => autoResize(inputText));
+        
+        // Initial focus on input
+        inputText.focus();
+    </script>
+</body>
+</html>
